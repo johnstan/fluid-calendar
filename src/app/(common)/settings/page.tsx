@@ -13,6 +13,7 @@ import { LogViewer } from "@/components/settings/LogViewer";
 import { NotificationSettings } from "@/components/settings/NotificationSettings";
 import { ScheduleSettings } from "@/components/settings/ScheduleSettings";
 import { SystemSettings } from "@/components/settings/SystemSettings";
+import { TagSettings } from "@/components/settings/TagSettings";
 import { TaskSyncSettings } from "@/components/settings/TaskSyncSettings";
 import { UserManagement } from "@/components/settings/UserManagement";
 import { UserSettings } from "@/components/settings/UserSettings";
@@ -54,7 +55,8 @@ type SettingsTab =
   | "waitlist"
   | "import-export"
   | "admin-dashboard"
-  | "notifications";
+  | "notifications"
+  | "tags";
 
 export default function SettingsPage() {
   const [isHydrated, setIsHydrated] = useState(false);
@@ -73,6 +75,7 @@ export default function SettingsPage() {
       { id: "calendar", label: "Calendar" },
       { id: "auto-schedule", label: "Auto-Schedule" },
       { id: "schedules", label: "Schedules" },
+      { id: "tags", label: "Tags" },
       { id: "task-sync", label: "Task Sync" },
       { id: "notifications", label: "Notifications" },
       { id: "import-export", label: "Import/Export" },
@@ -124,6 +127,7 @@ export default function SettingsPage() {
         "import-export",
         "admin-dashboard",
         "notifications",
+        "tags",
       ];
 
       if (allPossibleTabIds.includes(hash)) {
@@ -193,6 +197,8 @@ export default function SettingsPage() {
         return <AutoScheduleSettings />;
       case "schedules":
         return <ScheduleSettings />;
+      case "tags":
+        return <TagSettings />;
       case "task-sync":
         return <TaskSyncSettings />;
       case "notifications":

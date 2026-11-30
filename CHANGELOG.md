@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Settings → Tags: rename tags, change their colour (with a preview of the calendar block) and delete them
 - Task sync: a task list can sync several projects (Settings → Task Sync → "Also sync these projects"). New tasks from the list go to its main project; each task keeps its own project in Fluid
 - Auto Schedule: new "Schedule Ahead" setting (1 week to 3 months, default 3 weeks). Tasks that fit in the coming week still go there first; others can now be planned further out instead of staying unscheduled
 - Calendar: ticking a task off in its popup now closes the popup straight away (it no longer reopens in the top-left corner)
