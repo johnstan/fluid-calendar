@@ -9,6 +9,7 @@ import {
 } from "react-icons/io5";
 
 import { getMonthEventDisplay } from "@/lib/calendar-event-display";
+import { isDarkColor } from "@/lib/event-colors";
 import { isScheduledLate, isTaskOverdue } from "@/lib/task-utils";
 import { cn } from "@/lib/utils";
 
@@ -80,6 +81,8 @@ export const CalendarEventContent = memo(function CalendarEventContent({
     eventInfo.event.borderColor ||
     DEFAULT_EVENT_COLOR;
 
+  const darkTask = !!isTask && isDarkColor(eventInfo.event.backgroundColor);
+
   return (
     <div
       data-testid={isTask ? "calendar-task" : "calendar-event"}
@@ -88,7 +91,8 @@ export const CalendarEventContent = memo(function CalendarEventContent({
         "flex h-full flex-col justify-start overflow-hidden text-[11px]",
         isShort ? "gap-0 leading-none" : "gap-1",
         isTask && "border-l-4",
-        isTask && "text-gray-700",
+        // Text follows the tag colour: white on dark tags, dark on light
+        isTask && (darkTask ? "text-white" : "text-gray-700"),
         isTask && priority && priorityColors[priority as Priority],
         isTask &&
           !priority && {
@@ -96,14 +100,21 @@ export const CalendarEventContent = memo(function CalendarEventContent({
             "border-yellow-500": status === TaskStatus.IN_PROGRESS,
             "border-gray-500": status === TaskStatus.TODO,
           },
-        isOverdue && "border-red-500 font-medium text-red-600",
+        isOverdue &&
+          cn("border-red-500 font-medium", darkTask ? "" : "text-red-600"),
         isLate && "border-amber-500",
-        status === TaskStatus.COMPLETED && "text-gray-500 line-through"
+        status === TaskStatus.COMPLETED &&
+          cn("line-through", darkTask ? "text-white/70" : "text-gray-500")
       )}
     >
       <div className="flex w-full items-center gap-1.5">
         {isTask ? (
-          <IoCheckmarkCircle className={cn(isShort ? "h-3 w-3" : "h-3.5 w-3.5", "flex-shrink-0 text-current opacity-75")} />
+          <IoCheckmarkCircle
+            className={cn(
+              isShort ? "h-3 w-3" : "h-3.5 w-3.5",
+              "flex-shrink-0 text-current opacity-75"
+            )}
+          />
         ) : showTimeChip ? (
           isRecurring ? (
             <IoRepeat
@@ -118,9 +129,19 @@ export const CalendarEventContent = memo(function CalendarEventContent({
             />
           )
         ) : isRecurring ? (
-          <IoRepeat className={cn(isShort ? "h-3 w-3" : "h-3.5 w-3.5", "flex-shrink-0 text-current opacity-75")} />
+          <IoRepeat
+            className={cn(
+              isShort ? "h-3 w-3" : "h-3.5 w-3.5",
+              "flex-shrink-0 text-current opacity-75"
+            )}
+          />
         ) : (
-          <IoTimeOutline className={cn(isShort ? "h-3 w-3" : "h-3.5 w-3.5", "flex-shrink-0 text-current opacity-75")} />
+          <IoTimeOutline
+            className={cn(
+              isShort ? "h-3 w-3" : "h-3.5 w-3.5",
+              "flex-shrink-0 text-current opacity-75"
+            )}
+          />
         )}
         <div className="min-w-0 flex-1">
           <div
