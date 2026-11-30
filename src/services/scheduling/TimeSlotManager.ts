@@ -125,6 +125,10 @@ export class TimeSlotManagerImpl implements TimeSlotManager {
         ? task.startDate
         : startDate;
 
+    // Nothing left in the window (e.g. a recurring task whose next
+    // occurrence has already started)
+    if (endDate <= effectiveStartDate) return [];
+
     // 1+2. Generate candidate slots: inside the task's schedule if it has one
     // (or the user's default schedule), otherwise within global work hours
     const schedule = this.resolveSchedule(task);

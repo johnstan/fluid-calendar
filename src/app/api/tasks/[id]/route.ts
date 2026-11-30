@@ -115,7 +115,8 @@ export async function PUT(
       task.recurrenceRule
     ) {
       try {
-        const next = computeNextOccurrence(task);
+        // Completed late: the next one is still after today
+        const next = computeNextOccurrence(task, { notOnOrBefore: newDate() });
         const baseDate =
           next?.completedDueDate ?? newDate(task.dueDate || newDate());
         const nextOccurrence = next?.dueDate;

@@ -21,11 +21,23 @@ export interface NextOccurrence {
  * Shared by completing a task in FluidCalendar and by completions that come
  * in from a synced task list, so both roll the series forward the same way.
  */
-export function computeNextOccurrence(task: {
-  recurrenceRule: string | null;
-  dueDate: Date | null;
-  startDate: Date | null;
-}): NextOccurrence | null {
+export function computeNextOccurrence(
+  task: {
+    recurrenceRule: string | null;
+    dueDate: Date | null;
+    startDate: Date | null;
+  },
+  options: {
+    /**
+     * The next occurrence must fall after this day (date part). Completing a
+     * task that was behind would otherwise roll it to an occurrence that's
+     * today or already past, so it lands on the same day again. Pass today
+     * when completing; leave unset to get the occurrence right after the
+     * current one (e.g. to know when the next instance starts).
+     */
+    notOnOrBefore?: Date;
+  } = {}
+): NextOccurrence | null {
   const rule = normalizeRecurrenceRule(task.recurrenceRule);
   if (!rule) return null;
 
@@ -40,8 +52,19 @@ export function computeNextOccurrence(task: {
   const completedDueDate = newDate(task.dueDate || newDate());
   completedDueDate.setUTCHours(0, 0, 0, 0);
 
-  // Search from the day after, so the next occurrence is a later day
+  // Search from the day after, so the next occurrence is a later day - and,
+  // if given, a day after notOnOrBefore
   const searchDate = newDate(completedDueDate);
+  if (options.notOnOrBefore) {
+    const floor = new Date(
+      Date.UTC(
+        options.notOnOrBefore.getFullYear(),
+        options.notOnOrBefore.getMonth(),
+        options.notOnOrBefore.getDate()
+      )
+    );
+    if (floor > searchDate) searchDate.setTime(floor.getTime());
+  }
   searchDate.setDate(searchDate.getDate() + 1);
 
   const next = rrule.after(searchDate);
@@ -59,4 +82,31 @@ export function computeNextOccurrence(task: {
   }
 
   return { completedDueDate, dueDate: next, startDate };
+}
+
+/**
+ * Latest time a task may be scheduled, given the end of the search window.
+ * A recurring task is only worth doing before its next occurrence starts:
+ * placing it later just stacks it behind the next one. So the window stops
+ * there; if nothing fits, the task stays unscheduled and the next occurrence
+ * takes over.
+ */
+export function capAtNextOccurrence(
+  task: {
+    isRecurring?: boolean | null;
+    recurrenceRule: string | null;
+    dueDate: Date | null;
+    startDate: Date | null;
+  },
+  windowEnd: Date
+): Date {
+  if (!task.isRecurring || !task.recurrenceRule) return windowEnd;
+  const next = computeNextOccurrence({
+    recurrenceRule: task.recurrenceRule,
+    dueDate: task.dueDate ? newDate(task.dueDate) : null,
+    startDate: task.startDate ? newDate(task.startDate) : null,
+  });
+  if (!next) return windowEnd;
+  const nextStarts = next.startDate ?? next.dueDate;
+  return nextStarts < windowEnd ? nextStarts : windowEnd;
 }

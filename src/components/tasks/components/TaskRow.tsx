@@ -25,6 +25,8 @@ import {
 import { isScheduledLate } from "@/lib/task-utils";
 import { cn } from "@/lib/utils";
 
+import { useSettingsStore } from "@/store/settings";
+
 import { Task, TaskStatus } from "@/types/task";
 
 import { useDraggableTask } from "../../dnd/useDragAndDrop";
@@ -52,6 +54,20 @@ export function TaskRow({
 }: TaskRowProps) {
   const { draggableProps, isDragging } = useDraggableTask(task);
   const isFutureTask = isUpcomingTask(task);
+
+  // Auto-scheduled but no slot found: the scheduler leaves it unplaced
+  // (tasks that start beyond the Schedule Ahead range are just "not yet")
+  const horizonDays =
+    useSettingsStore((st) => st.autoSchedule.scheduleHorizonDays) ?? 21;
+  const couldNotSchedule =
+    task.isAutoScheduled &&
+    !task.scheduledStart &&
+    task.status !== TaskStatus.COMPLETED &&
+    !(
+      task.startDate &&
+      newDate(task.startDate).getTime() >
+        newDate().getTime() + horizonDays * 24 * 60 * 60 * 1000
+    );
 
   return (
     <tr
@@ -272,6 +288,18 @@ export function TaskRow({
                       ({Math.round(task.scheduleScore * 100)}%)
                     </span>
                   )}
+                </span>
+              )}
+              {couldNotSchedule && (
+                <span
+                  className="rounded bg-amber-100 px-1.5 py-0.5 text-xs font-medium text-amber-800 dark:bg-amber-900/40 dark:text-amber-300"
+                  title={
+                    task.isRecurring
+                      ? "No free time before the next occurrence starts - this one is skipped and the next occurrence is planned instead"
+                      : "No free time found within Settings → Auto Schedule → Schedule Ahead"
+                  }
+                >
+                  Couldn&apos;t schedule
                 </span>
               )}
             </div>

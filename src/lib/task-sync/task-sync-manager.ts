@@ -1148,11 +1148,15 @@ export class TaskSyncManager {
     provider: TaskProviderInterface,
     mapping: TaskListMapping & { provider: DbTaskProvider }
   ): Promise<boolean> {
-    const next = computeNextOccurrence({
-      recurrenceRule: localTask.recurrenceRule ?? null,
-      dueDate: localTask.dueDate ? newDate(localTask.dueDate) : null,
-      startDate: localTask.startDate ? newDate(localTask.startDate) : null,
-    });
+    const next = computeNextOccurrence(
+      {
+        recurrenceRule: localTask.recurrenceRule ?? null,
+        dueDate: localTask.dueDate ? newDate(localTask.dueDate) : null,
+        startDate: localTask.startDate ? newDate(localTask.startDate) : null,
+      },
+      // Completed late: the next one is still after today
+      { notOnOrBefore: newDate() }
+    );
     if (!next) return false;
     const userId = mapping.provider.userId;
 

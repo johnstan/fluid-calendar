@@ -3,6 +3,7 @@ import { AutoScheduleSettings, Schedule, Task } from "@prisma/client";
 import { addDays, newDate } from "@/lib/date-utils";
 import { logger } from "@/lib/logger";
 import { prisma } from "@/lib/prisma";
+import { capAtNextOccurrence } from "@/lib/recurring-task";
 
 import { useSettingsStore } from "@/store/settings";
 
@@ -118,6 +119,17 @@ export class SchedulingService {
     return windows;
   }
 
+  /**
+   * Latest time a task may be placed in a window. A recurring task is only
+   * worth doing before its next occurrence starts: placing it after that
+   * just stacks it behind the next one. So for those the window stops there,
+   * and if nothing fits the task stays unscheduled (shown as "Couldn't
+   * schedule") and the next occurrence takes over.
+   */
+  private windowEnd(task: Task, now: Date, days: number): Date {
+    return capAtNextOccurrence(task, addDays(now, days));
+  }
+
   private getTimeSlotManager(): TimeSlotManagerImpl {
     const startTime = this.startMetric("getTimeSlotManager");
 
@@ -193,7 +205,7 @@ export class SchedulingService {
           const slots = await timeSlotManager.findAvailableSlots(
             task,
             now,
-            addDays(now, window.days),
+            this.windowEnd(task, now, window.days),
             userId
           );
           if (slots.length > 0) {
@@ -292,7 +304,7 @@ export class SchedulingService {
         taskId: task.id,
       });
 
-      const endDate = addDays(now, window.days);
+      const endDate = this.windowEnd(task, now, window.days);
       const availableSlots = await timeSlotManager.findAvailableSlots(
         task,
         now,
