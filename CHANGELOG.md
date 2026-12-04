@@ -125,6 +125,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Saving a schedule (or settings) no longer fails when the database is briefly slow: multi-step saves may now take up to a minute instead of 5 seconds
 - Recurring tasks: ticking off an occurrence late no longer rolls it to an occurrence that's today or already past (it used to land on the same day again)
 - Auto Schedule no longer places a recurring task after its next occurrence starts; if it doesn't fit before then it stays unscheduled and the task list shows "Couldn't schedule"
 - Calendar: task blocks with a dark tag colour now use white text (dark text stays on light colours)
