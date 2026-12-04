@@ -65,3 +65,17 @@ export function isScheduledLate(task: {
     newDate(task.scheduledEnd) > dueDeadline(task.dueDate)
   );
 }
+
+/**
+ * Fields to clear when a task is completed: a slot that's still ahead is
+ * freed for other tasks (and its calendar block removed); a slot in the past
+ * stays, as a record of when the task was planned.
+ */
+export function freeFutureSlotOnCompletion(
+  task: { scheduledStart?: Date | string | null },
+  now: Date = newDate()
+): { scheduledStart?: null; scheduledEnd?: null; scheduleScore?: null } {
+  if (!task.scheduledStart) return {};
+  if (newDate(task.scheduledStart).getTime() <= now.getTime()) return {};
+  return { scheduledStart: null, scheduledEnd: null, scheduleScore: null };
+}

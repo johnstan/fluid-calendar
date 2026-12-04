@@ -5,6 +5,7 @@ import { applyTravelTimes, travelLookupKeys } from "@/lib/event-travel";
 import { prisma } from "@/lib/prisma";
 
 import { Conflict, TimeSlot } from "@/types/scheduling";
+import { TaskStatus } from "@/types/task";
 
 import { BatchConflictCheck, CalendarService } from "./CalendarService";
 
@@ -108,6 +109,9 @@ export class CalendarServiceImpl implements CalendarService {
         isAutoScheduled: true,
         scheduledStart: { not: null },
         scheduledEnd: { not: null },
+        // A task that's done doesn't need its slot any more (it may have
+        // been finished early, e.g. ticked off in Google Tasks)
+        status: { not: TaskStatus.COMPLETED },
         id: excludeTaskId ? { not: excludeTaskId } : undefined,
         userId,
       },
@@ -261,6 +265,9 @@ export class CalendarServiceImpl implements CalendarService {
         isAutoScheduled: true,
         scheduledStart: { not: null },
         scheduledEnd: { not: null },
+        // A task that's done doesn't need its slot any more (it may have
+        // been finished early, e.g. ticked off in Google Tasks)
+        status: { not: TaskStatus.COMPLETED },
         id: excludeTaskId ? { not: excludeTaskId } : undefined,
         userId,
       },

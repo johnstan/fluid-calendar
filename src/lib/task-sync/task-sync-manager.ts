@@ -20,6 +20,7 @@ import { getMsGraphClient } from "@/lib/outlook-utils";
 import { prisma } from "@/lib/prisma";
 import { computeNextOccurrence } from "@/lib/recurring-task";
 import { schedulePushTaskBlock } from "@/lib/task-block-push";
+import { freeFutureSlotOnCompletion } from "@/lib/task-utils";
 
 import { TaskStatus } from "@/types/task";
 
@@ -455,6 +456,13 @@ export class TaskSyncManager {
           // task into the list's main project
           // eslint-disable-next-line @typescript-eslint/no-unused-vars
           const { tags, project, projectId, ...updateData } = mergedData;
+          // Ticked off in the external app: give a slot that's still ahead back
+          if (
+            updateData.status === TaskStatus.COMPLETED &&
+            localTask.status !== TaskStatus.COMPLETED
+          ) {
+            Object.assign(updateData, freeFutureSlotOnCompletion(localTask));
+          }
 
           await prisma.task.update({
             where: { id: localTask.id },
@@ -1302,6 +1310,13 @@ export class TaskSyncManager {
       // into the list's main project
       // eslint-disable-next-line @typescript-eslint/no-unused-vars
       const { tags, project, projectId, ...updateData } = mergedData;
+      // Ticked off in the external app: give a slot that's still ahead back
+      if (
+        updateData.status === TaskStatus.COMPLETED &&
+        localTask.status !== TaskStatus.COMPLETED
+      ) {
+        Object.assign(updateData, freeFutureSlotOnCompletion(localTask));
+      }
 
       // Update local task with the merged data
       await prisma.task.update({

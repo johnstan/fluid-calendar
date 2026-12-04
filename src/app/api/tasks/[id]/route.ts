@@ -16,6 +16,7 @@ import {
   ChangeType,
   TaskChangeTracker,
 } from "@/lib/task-sync/task-change-tracker";
+import { freeFutureSlotOnCompletion } from "@/lib/task-utils";
 import { normalizeRecurrenceRule } from "@/lib/utils/normalize-recurrence-rules";
 
 import { TaskStatus } from "@/types/task";
@@ -106,6 +107,8 @@ export async function PUT(
       task.status !== TaskStatus.COMPLETED
     ) {
       updates.completedAt = newDate();
+      // Done early: give the planned slot back
+      Object.assign(updates, freeFutureSlotOnCompletion(task));
     }
 
     // Handle recurring task completion
