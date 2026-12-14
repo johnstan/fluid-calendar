@@ -79,3 +79,24 @@ export function freeFutureSlotOnCompletion(
   if (newDate(task.scheduledStart).getTime() <= now.getTime()) return {};
   return { scheduledStart: null, scheduledEnd: null, scheduleScore: null };
 }
+
+/**
+ * The earliest moment Auto Schedule may place a task: the start of the
+ * scheduling window, pushed back by the task's start date and by a
+ * postpone ("Postpone 3h" in Focus) that is still in the future.
+ */
+export function earliestScheduleStart(
+  task: {
+    startDate?: Date | string | null;
+    postponedUntil?: Date | string | null;
+  },
+  windowStart: Date
+): Date {
+  let earliest = windowStart;
+  for (const value of [task.startDate, task.postponedUntil]) {
+    if (!value) continue;
+    const date = newDate(value);
+    if (!isNaN(date.getTime()) && date > earliest) earliest = date;
+  }
+  return earliest;
+}

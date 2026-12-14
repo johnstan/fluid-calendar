@@ -22,6 +22,7 @@ import {
   parseScheduleBlocks,
   toMinutes,
 } from "@/lib/schedules";
+import { earliestScheduleStart } from "@/lib/task-utils";
 
 import { useSettingsStore } from "@/store/settings";
 
@@ -119,11 +120,9 @@ export class TimeSlotManagerImpl implements TimeSlotManager {
       return [];
     }
 
-    // If task has a startDate and it's after the provided startDate but within window, use the task's startDate
-    const effectiveStartDate =
-      task.startDate instanceof Date && task.startDate > startDate
-        ? task.startDate
-        : startDate;
+    // Don't place the task before its start date, or before the end of a
+    // postpone that is still running
+    const effectiveStartDate = earliestScheduleStart(task, startDate);
 
     // Nothing left in the window (e.g. a recurring task whose next
     // occurrence has already started)

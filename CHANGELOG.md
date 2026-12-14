@@ -125,6 +125,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Auto Schedule now respects a postpone from Focus: a task postponed by 1h/3h/1d/1w is no longer planned before the postpone ends
 - Auto Schedule no longer leaves gaps where a completed task was planned: completed tasks don't count as busy time, and completing a task (in Fluid or in Google Tasks) frees its slot if that slot is still ahead
 - Saving a schedule (or settings) no longer fails when the database is briefly slow: multi-step saves may now take up to a minute instead of 5 seconds
 - Recurring tasks: ticking off an occurrence late no longer rolls it to an occurrence that's today or already past (it used to land on the same day again)
