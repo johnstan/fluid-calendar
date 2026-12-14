@@ -21,6 +21,7 @@ import {
 
 import { format, isFutureDate, newDate } from "@/lib/date-utils";
 import { MarkdownLite, toggleChecklistLine } from "@/lib/markdown-lite";
+import { POSTPONE_OPTIONS } from "@/lib/postpone";
 import { describeTaskRecurrence } from "@/lib/task-recurrence";
 import { isScheduledLate, isTaskOverdue } from "@/lib/task-utils";
 import { cn } from "@/lib/utils";
@@ -30,6 +31,7 @@ import { useTaskStore } from "@/store/task";
 import { AttendeeStatus, CalendarEvent } from "@/types/calendar";
 import { Priority, Task, TaskStatus } from "@/types/task";
 
+import { isPostponed, postponeTask } from "../tasks/components/PostponeMenu";
 import { EventAvailabilityToggle } from "./EventAvailabilityToggle";
 import { EventTravelEditor } from "./EventTravelEditor";
 
@@ -276,6 +278,28 @@ export function EventQuickView({
 
           {isTask && taskItem && (
             <div className="space-y-2 text-sm text-muted-foreground">
+              {taskItem.status !== TaskStatus.COMPLETED && (
+                <div className="flex flex-wrap items-center gap-1">
+                  <span className="mr-1">
+                    {isPostponed(taskItem)
+                      ? `Postponed until ${format(newDate(taskItem.postponedUntil!), "PPp")}. Postpone:`
+                      : "Postpone:"}
+                  </span>
+                  {POSTPONE_OPTIONS.map((option) => (
+                    <button
+                      key={option.value}
+                      onClick={() => {
+                        void postponeTask(taskItem.id, option.value);
+                        onClose();
+                      }}
+                      className="rounded-md border px-2 py-0.5 text-xs hover:bg-muted hover:text-primary"
+                      title={`Postpone ${option.label} and plan it after that`}
+                    >
+                      {option.value}
+                    </button>
+                  ))}
+                </div>
+              )}
               {isScheduledLate(taskItem) && (
                 <div className="flex items-center gap-2 text-amber-700 dark:text-amber-400">
                   <IoWarning className="h-4 w-4 flex-shrink-0" />

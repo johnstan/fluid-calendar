@@ -36,6 +36,7 @@ import {
   statusColors,
 } from "../utils/task-list-utils";
 import { EditableCell } from "./EditableCell";
+import { PostponeMenu, isPostponed } from "./PostponeMenu";
 
 interface TaskRowProps {
   task: Task;
@@ -290,6 +291,15 @@ export function TaskRow({
                   )}
                 </span>
               )}
+              {isPostponed(task) && (
+                <span
+                  className="rounded bg-muted px-1.5 py-0.5 text-xs text-muted-foreground"
+                  title={`Postponed until ${format(newDate(task.postponedUntil!), "PPp")}`}
+                >
+                  Postponed until{" "}
+                  {format(newDate(task.postponedUntil!), "MMM d, p")}
+                </span>
+              )}
               {couldNotSchedule && (
                 <span
                   className="rounded bg-amber-100 px-1.5 py-0.5 text-xs font-medium text-amber-800 dark:bg-amber-900/40 dark:text-amber-300"
@@ -318,6 +328,7 @@ export function TaskRow({
       </td>
       <td className="whitespace-nowrap px-3 py-2 text-right text-sm font-medium">
         <div className="flex items-center gap-1">
+          {task.status !== TaskStatus.COMPLETED && <PostponeMenu task={task} />}
           <Button
             size="sm"
             variant="ghost"

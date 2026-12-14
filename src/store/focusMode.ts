@@ -3,8 +3,9 @@ import { persist } from "zustand/middleware";
 
 import { ActionType } from "@/components/ui/action-overlay";
 
-import { addDays, addHours, newDate } from "@/lib/date-utils";
+import { newDate } from "@/lib/date-utils";
 import { logger } from "@/lib/logger";
+import { postponeUpdates } from "@/lib/postpone";
 
 import { useTaskStore } from "@/store/task";
 
@@ -270,24 +271,9 @@ export const useFocusModeStore = create<FocusModeStore>()(
         // First update the task in the database
         const taskStore = useTaskStore.getState();
 
-        // Calculate the postpone until time based on duration
-        let postponedUntil = newDate();
-        switch (duration) {
-          case "1h":
-            postponedUntil = addHours(postponedUntil, 1);
-            break;
-          case "3h":
-            postponedUntil = addHours(postponedUntil, 3);
-            break;
-          case "1d":
-            postponedUntil = addDays(postponedUntil, 1);
-            break;
-          case "1w":
-            postponedUntil = addDays(postponedUntil, 7);
-            break;
-          default:
-            postponedUntil = addHours(postponedUntil, 1); // Default to 1 hour
-        }
+        // Postpone, and free the current slot so it is planned after it
+        const updates = postponeUpdates(duration);
+        const postponedUntil = updates.postponedUntil;
 
         // Update task in the database
         (async () => {
@@ -301,10 +287,6 @@ export const useFocusModeStore = create<FocusModeStore>()(
               },
               LOG_SOURCE
             );
-
-            const updates = {
-              postponedUntil: postponedUntil,
-            };
 
             await taskStore.updateTask(currentTaskId, updates);
 
