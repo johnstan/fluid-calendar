@@ -24,7 +24,7 @@ import { freeFutureSlotOnCompletion } from "@/lib/task-utils";
 
 import { TaskStatus } from "@/types/task";
 
-import { FieldMapper } from "./field-mapper";
+import { FieldMapper, onlyChangedFields } from "./field-mapper";
 import { CalDAVFieldMapper } from "./providers/caldav-field-mapper";
 import { CalDAVTaskProvider } from "./providers/caldav-provider";
 import { GoogleFieldMapper } from "./providers/google-field-mapper";
@@ -467,7 +467,9 @@ export class TaskSyncManager {
           await prisma.task.update({
             where: { id: localTask.id },
             data: {
-              ...updateData,
+              // Only what changed: don't overwrite what Auto Schedule or the
+              // calendar push wrote while this sync was running
+              ...onlyChangedFields(updateData, localTask),
               externalUpdatedAt: externalTask.lastModified
                 ? newDate(externalTask.lastModified)
                 : externalTask.lastModifiedDateTime
@@ -1322,8 +1324,9 @@ export class TaskSyncManager {
       await prisma.task.update({
         where: { id: localTask.id },
         data: {
-          // Use type assertion to handle the TaskUpdateInput type
-          ...updateData,
+          // Only what changed: don't overwrite what Auto Schedule or the
+          // calendar push wrote while this sync was running
+          ...onlyChangedFields(updateData, localTask),
           externalUpdatedAt: externalUpdatedAt,
           lastSyncedAt: newDate(),
           syncStatus: "SYNCED",

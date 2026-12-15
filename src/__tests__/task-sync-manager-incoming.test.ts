@@ -119,8 +119,12 @@ it.each(["new", "existing", "reopened"])(
       status: state === "reopened" ? "todo" : "completed",
       completedAt: state === "reopened" ? null : completedDate,
     });
+    // The local start date is kept: either not written at all (unchanged)
+    // or written with its local value
     if (state !== "new")
-      expect(write.mock.calls[0][0].data.startDate).toEqual(startDate);
+      expect(write.mock.calls[0][0].data.startDate ?? startDate).toEqual(
+        startDate
+      );
   }
 );
 

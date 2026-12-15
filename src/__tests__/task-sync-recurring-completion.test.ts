@@ -84,6 +84,18 @@ describe("completing a synced task in Google Tasks", () => {
   beforeEach(() => jest.clearAllMocks());
 
   it("rolls a recurring task to its next occurrence and reopens it in Google", async () => {
+    // Completed on the day itself: the next occurrence is a week later
+    // (the roll-forward skips dates on or before "now")
+    jest.useFakeTimers({
+      doNotFake: [
+        "nextTick",
+        "setImmediate",
+        "setTimeout",
+        "setInterval",
+        "queueMicrotask",
+      ],
+    });
+    jest.setSystemTime(new Date("2026-11-20T12:30:00.000Z"));
     const provider = {
       updateTask: jest.fn(async () => ({
         id: "g-1",
@@ -118,6 +130,7 @@ describe("completing a synced task in Google Tasks", () => {
       dueDate: new Date("2026-11-27T00:00:00.000Z"),
     });
     expect(schedulePushTaskBlock).toHaveBeenCalledWith("u1", "t1");
+    jest.useRealTimers();
   });
 
   it("just marks a one-off task completed", async () => {

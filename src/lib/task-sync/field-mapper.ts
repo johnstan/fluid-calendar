@@ -260,3 +260,35 @@ export class FieldMapper {
     return result;
   }
 }
+
+const sameValue = (a: unknown, b: unknown): boolean => {
+  if (a instanceof Date || b instanceof Date) {
+    if (a == null || b == null) return a == b;
+    return new Date(a as Date).getTime() === new Date(b as Date).getTime();
+  }
+  if (typeof a === "object" && a !== null) {
+    return JSON.stringify(a) === JSON.stringify(b);
+  }
+  return a === b;
+};
+
+/**
+ * Keep only the fields that differ from the task as it was loaded.
+ *
+ * A merged task carries every local field. Writing all of them back
+ * overwrote changes made meanwhile by Auto Schedule or the calendar push
+ * (e.g. the id of a task block created a second earlier), which left
+ * stray blocks in Google Calendar.
+ */
+export function onlyChangedFields<T extends Record<string, unknown>>(
+  update: T,
+  loaded: Record<string, unknown>
+): Partial<T> {
+  const changed: Partial<T> = {};
+  for (const [key, value] of Object.entries(update)) {
+    if (!sameValue(value, loaded[key])) {
+      (changed as Record<string, unknown>)[key] = value;
+    }
+  }
+  return changed;
+}

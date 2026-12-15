@@ -126,6 +126,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- No more stray task blocks in Google Calendar: a Google Tasks sync running at the same moment as Auto Schedule could write back an outdated copy of a task, losing the link to its new calendar block; the sync now only writes fields that actually changed
 - Automatic Google Tasks and Calendar sync no longer stops for good after a network outage: Google requests time out after 60 s, each list/calendar after 5 min, and a run that hangs no longer blocks later runs
 - Auto Schedule now respects a postpone from Focus: a task postponed by 1h/3h/1d/1w is no longer planned before the postpone ends
 - Auto Schedule no longer leaves gaps where a completed task was planned: completed tasks don't count as busy time, and completing a task (in Fluid or in Google Tasks) frees its slot if that slot is still ahead
