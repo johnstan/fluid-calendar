@@ -280,13 +280,14 @@ const sameValue = (a: unknown, b: unknown): boolean => {
  * (e.g. the id of a task block created a second earlier), which left
  * stray blocks in Google Calendar.
  */
-export function onlyChangedFields<T extends Record<string, unknown>>(
+export function onlyChangedFields<T extends object>(
   update: T,
-  loaded: Record<string, unknown>
+  loaded: object
 ): Partial<T> {
+  const before = loaded as Record<string, unknown>;
   const changed: Partial<T> = {};
   for (const [key, value] of Object.entries(update)) {
-    if (!sameValue(value, loaded[key])) {
+    if (!sameValue(value, before[key])) {
       (changed as Record<string, unknown>)[key] = value;
     }
   }
